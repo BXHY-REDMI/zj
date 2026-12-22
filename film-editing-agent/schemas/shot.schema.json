@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shot Index Record",
+  "type": "object",
+  "required": ["shot_id", "source_file", "in_time", "out_time", "summary"],
+  "properties": {
+    "shot_id": {"type": "string"},
+    "source_file": {"type": "string"},
+    "in_time": {"type": "number", "minimum": 0},
+    "out_time": {"type": "number", "minimum": 0},
+    "scene_id": {"type": ["string", "null"]},
+    "characters": {"type": "array", "items": {"type": "string"}},
+    "props": {"type": "array", "items": {"type": "string"}},
+    "shot_size": {"type": ["string", "null"]},
+    "camera_motion": {"type": ["string", "null"]},
+    "action_phase": {"enum": ["setup", "start", "middle", "end", "reaction", "unknown"]},
+    "movement_direction": {"type": ["string", "null"]},
+    "continuity_risks": {"type": "array", "items": {"type": "string"}},
+    "quality_issues": {"type": "array", "items": {"type": "string"}},
+    "summary": {"type": "string"}
+  },
+  "additionalProperties": false
+}
