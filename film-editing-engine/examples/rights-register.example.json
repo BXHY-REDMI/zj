@@ -1,0 +1,16 @@
+{
+  "tracks": [
+    {
+      "track_id": "MUSIC-001",
+      "license_status": "HOLD",
+      "evidence": [],
+      "sync_rights": null,
+      "commercial_use": null,
+      "platforms": [],
+      "territories": [],
+      "valid_from": null,
+      "valid_until": null,
+      "notes": "Replace only after rights reviewer verifies the actual license and scope."
+    }
+  ]
+}
