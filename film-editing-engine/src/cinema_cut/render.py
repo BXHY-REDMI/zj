@@ -8,7 +8,7 @@ from .rights import load_rights, assert_music_cleared
 from .errors import ValidationError, RightsGateError
 
 
-def render_timeline(timeline_path: str | Path, output_path: str | Path, *, rights_path: str | Path | None = None, release: bool = False) -> dict:
+def render_timeline(timeline_path: str | Path, output_path: str | Path, *, rights_path: str | Path | None = None, release: bool = False, overwrite: bool = False) -> dict:
     timeline = load_timeline(timeline_path)
     music = timeline.get("music")
     if release and music:
@@ -23,6 +23,16 @@ def render_timeline(timeline_path: str | Path, output_path: str | Path, *, right
 
     ffmpeg = require_tool("ffmpeg")
     output = Path(output_path).expanduser().resolve()
+    source_paths = set()
+    for clip in timeline["clips"]:
+        candidate = Path(clip["source"]).expanduser()
+        if not candidate.is_absolute():
+            candidate = Path(timeline_path).expanduser().resolve().parent / candidate
+        source_paths.add(candidate.resolve())
+    if output in source_paths:
+        raise ValidationError("Output path must not overwrite any source media file")
+    if output.exists() and not overwrite:
+        raise ValidationError(f"Output already exists; pass --overwrite to replace it: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="cinema-cut-"))
     normalized: list[Path] = []
