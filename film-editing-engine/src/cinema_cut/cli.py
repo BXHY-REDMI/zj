@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("inspect", help="Inspect one media file"); p.add_argument("source")
     p = sub.add_parser("scan", help="Recursively index a media directory"); p.add_argument("directory"); p.add_argument("--output")
-    p = sub.add_parser("render", help="Render an EDL JSON timeline"); p.add_argument("timeline"); p.add_argument("output"); p.add_argument("--rights-register"); p.add_argument("--release", action="store_true")
+    p = sub.add_parser("render", help="Render an EDL JSON timeline"); p.add_argument("timeline"); p.add_argument("output"); p.add_argument("--rights-register"); p.add_argument("--release", action="store_true"); p.add_argument("--overwrite", action="store_true")
     p = sub.add_parser("qa", help="Probe and fully decode a rendered video"); p.add_argument("video")
     p = sub.add_parser("scenes", help="Detect likely visual cut points"); p.add_argument("video"); p.add_argument("--threshold", type=float, default=0.35)
     p = sub.add_parser("plan", help="Ask a vision model to propose a first-pass edit decision list"); p.add_argument("directory"); p.add_argument("--brief", required=True); p.add_argument("--duration", type=float); p.add_argument("--output", required=True)
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "inspect": _write_json(inspect_media(args.source), None)
         elif args.command == "scan": _write_json({"files": scan_directory(args.directory)}, args.output)
-        elif args.command == "render": _write_json(render_timeline(args.timeline, args.output, rights_path=args.rights_register, release=args.release), None)
+        elif args.command == "render": _write_json(render_timeline(args.timeline, args.output, rights_path=args.rights_register, release=args.release, overwrite=args.overwrite), None)
         elif args.command == "qa": _write_json(validate_output(args.video), None)
         elif args.command == "scenes": _write_json(detect_scene_changes(args.video, args.threshold), None)
         elif args.command == "plan":
