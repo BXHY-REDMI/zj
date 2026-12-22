@@ -1,5 +1,7 @@
 from __future__ import annotations
 import tempfile
+import re
+from fractions import Fraction
 from pathlib import Path
 from datetime import datetime, timezone
 from .ffmpeg import require_tool, run_checked, ffprobe_json
@@ -40,6 +42,13 @@ def render_timeline(timeline_path: str | Path, output_path: str | Path, *, right
     fps = str(timeline.get("fps", "25"))
     if width <= 0 or height <= 0 or width % 2 or height % 2:
         raise ValidationError("Output width/height must be positive even numbers")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?(?:/[0-9]+(?:\.[0-9]+)?)?", fps):
+        raise ValidationError("FPS must be a positive number or rational value, e.g. 24, 23.976, or 30000/1001")
+    try:
+        if Fraction(fps) <= 0:
+            raise ValidationError("FPS must be greater than zero")
+    except (ValueError, ZeroDivisionError) as exc:
+        raise ValidationError("FPS value is invalid") from exc
     try:
         for idx, clip in enumerate(timeline["clips"]):
             source_path = Path(clip["source"]).expanduser()
@@ -65,7 +74,9 @@ def render_timeline(timeline_path: str | Path, output_path: str | Path, *, right
             run_checked(base)
             normalized.append(segment)
         concat_file = work / "concat.txt"
-        concat_file.write_text("".join(f"file '{p.as_posix()}'\n" for p in normalized), encoding="utf-8")
+        def concat_quote(path: Path) -> str:
+            return path.as_posix().replace("'", "'\\''")
+        concat_file.write_text("".join(f"file '{concat_quote(p)}'\n" for p in normalized), encoding="utf-8")
         silent_or_source = work / "picture-and-source-audio.mp4"
         run_checked([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file), "-c", "copy", "-movflags", "+faststart", str(silent_or_source)])
         if music:
