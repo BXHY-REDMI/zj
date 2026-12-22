@@ -23,7 +23,6 @@ def render_timeline(timeline_path: str | Path, output_path: str | Path, *, right
     elif release and timeline.get("music_track_id"):
         raise RightsGateError("Use a music object with track_id and provide a rights register")
 
-    ffmpeg = require_tool("ffmpeg")
     output = Path(output_path).expanduser().resolve()
     source_paths = set()
     for clip in timeline["clips"]:
@@ -35,6 +34,7 @@ def render_timeline(timeline_path: str | Path, output_path: str | Path, *, right
         raise ValidationError("Output path must not overwrite any source media file")
     if output.exists() and not overwrite:
         raise ValidationError(f"Output already exists; pass --overwrite to replace it: {output}")
+    ffmpeg = require_tool("ffmpeg")
     output.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="cinema-cut-"))
     normalized: list[Path] = []
