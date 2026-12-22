@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "scenes": _write_json(detect_scene_changes(args.video, args.threshold), None)
         elif args.command == "plan":
             plan = generate_edit_plan(args.directory, args.brief, target_duration=args.duration)
-            Path(args.output).write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            Path(args.output).write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             _write_json(plan, None)
         return 0
     except CinemaCutError as exc:
