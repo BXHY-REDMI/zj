@@ -1,0 +1,98 @@
+workflow:
+  id: film-postproduction-v2
+  version: 2.0.0
+  mode: execution_first
+  default_policy:
+    preserve_source_media: true
+    publish_requires_explicit_approval: true
+    purchase_requires_explicit_approval: true
+    unknown_music_license: HOLD
+    unauthorized_music_may_be_rendered_for_release: false
+    allow_placeholder_music_for_internal_preview: true
+
+  stages:
+    - id: intake
+      owner: orchestrator
+      state: READY
+      inputs: [media_files, creative_brief, delivery_spec]
+      outputs: [project_manifest, preflight_report]
+      acceptance: [all_inputs_indexed, source_media_readable_or_exceptions_logged]
+      next: [shot_analysis]
+
+    - id: shot_analysis
+      owner: media_analysis_agent
+      depends_on: [intake]
+      outputs: [shot_index, continuity_notes, technical_media_report]
+      acceptance: [stable_shot_ids, source_timecodes, unusable_ranges_marked]
+      next: [edit_design]
+
+    - id: edit_design
+      owner: editing_director_agent
+      depends_on: [shot_analysis]
+      outputs: [edit_decision_list, narrative_outline, music_brief]
+      acceptance: [story_logic_checked, target_duration_estimated]
+      next: [rough_cut]
+
+    - id: rough_cut
+      owner: editing_director_agent
+      depends_on: [edit_design]
+      outputs: [rough_timeline, rough_preview]
+      acceptance: [narrative_understandable, no_known_critical_continuity_break]
+      next: [fine_cut, music_clearance]
+
+    - id: music_clearance
+      owner: music_sound_agent
+      depends_on: [edit_design]
+      outputs: [music_cue_sheet, rights_register]
+      gate: all_used_tracks_cleared
+      on_gate_fail: HOLD
+      next: [fine_cut]
+
+    - id: fine_cut
+      owner: editing_director_agent
+      depends_on: [rough_cut, music_clearance]
+      outputs: [fine_timeline]
+      acceptance: [cuts_refined, continuity_reviewed]
+      next: [sound_post, color_finish]
+
+    - id: sound_post
+      owner: music_sound_agent
+      depends_on: [fine_cut, music_clearance]
+      outputs: [final_mix, loudness_report]
+      acceptance: [dialogue_clear, sync_checked, no_clipping]
+      next: [render]
+
+    - id: color_finish
+      owner: postproduction_agent
+      depends_on: [fine_cut]
+      outputs: [graded_timeline, graphics_and_subtitles]
+      acceptance: [shot_matching_checked, text_checked]
+      next: [render]
+
+    - id: render
+      owner: postproduction_agent
+      depends_on: [sound_post, color_finish]
+      outputs: [master_file, delivery_file, render_log]
+      acceptance: [export_metadata_matches_spec, file_decodes]
+      next: [independent_qa]
+
+    - id: independent_qa
+      owner: independent_qa_agent
+      depends_on: [render, music_clearance]
+      outputs: [qa_report, defect_list]
+      acceptance: [all_mandatory_checks_pass, music_rights_gate_pass]
+      on_fail: [targeted_rework]
+      next: [delivery]
+
+    - id: targeted_rework
+      owner: stage_owner
+      depends_on: [independent_qa]
+      outputs: [corrected_artifacts, retest_evidence]
+      acceptance: [failed_checks_retested]
+      next: [independent_qa]
+
+    - id: delivery
+      owner: orchestrator
+      depends_on: [independent_qa]
+      outputs: [delivery_bundle, archive_manifest]
+      approval_required_for: [external_upload, public_release]
