@@ -33,7 +33,8 @@ python -m pip install --no-build-isolation .
 - cinema-cut scan <素材目录> --output media-index.json
 - cinema-cut scenes <视频文件> --threshold 0.35
 - cinema-cut plan <素材目录> --brief "创作目标" --duration 60 --output edit-list.json
-- cinema-cut render <EDL.json> <输出.mp4>
+- cinema-cut render <EDL.json> <输出.mp4>（默认拒绝覆盖已有文件）
+- cinema-cut render <EDL.json> <输出.mp4> --overwrite（明确允许覆盖输出）
 - cinema-cut render <EDL.json> <输出.mp4> --release --rights-register rights.json
 - cinema-cut qa <输出.mp4>
 
