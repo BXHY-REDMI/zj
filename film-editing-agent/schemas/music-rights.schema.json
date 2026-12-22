@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Music Rights Record",
+  "type": "object",
+  "required": ["track_id", "title", "source", "license_status", "evidence"],
+  "properties": {
+    "track_id": {"type": "string"},
+    "title": {"type": "string"},
+    "composer": {"type": ["string", "null"]},
+    "recording_artist": {"type": ["string", "null"]},
+    "recording_version": {"type": ["string", "null"]},
+    "source": {"type": "string"},
+    "source_url": {"type": ["string", "null"], "format": "uri"},
+    "license_type": {"type": ["string", "null"]},
+    "sync_rights": {"type": ["boolean", "null"]},
+    "commercial_use": {"type": ["boolean", "null"]},
+    "platforms": {"type": "array", "items": {"type": "string"}},
+    "territories": {"type": "array", "items": {"type": "string"}},
+    "valid_from": {"type": ["string", "null"], "format": "date"},
+    "valid_until": {"type": ["string", "null"], "format": "date"},
+    "attribution_required": {"type": ["boolean", "null"]},
+    "attribution_text": {"type": ["string", "null"]},
+    "modification_allowed": {"type": ["boolean", "null"]},
+    "evidence": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "verified_at": {"type": ["string", "null"], "format": "date-time"},
+    "verified_by": {"type": ["string", "null"]},
+    "license_status": {"enum": ["CLEARED", "HOLD", "REJECTED", "EXPIRED"]},
+    "notes": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}
