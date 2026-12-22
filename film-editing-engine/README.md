@@ -6,6 +6,7 @@
 
 - 使用 FFprobe 检查视频文件元数据，递归扫描素材目录。
 - 使用 FFmpeg 场景变化分数检测可能的镜头切点（不是语义理解）。
+- 可选接入 OpenAI 兼容的视觉模型：生成全片均匀抽样故事板，按创意简报提出第一版 EDL，并对来源路径和时间码进行强校验。
 - 读取并校验 JSON 剪辑决策表（EDL）。
 - 按时间码裁切、统一画幅/帧率/编码，并真实拼接输出 MP4。
 - 可选混合背景音乐，尽可能保留源片段声音。
@@ -24,11 +25,14 @@ Windows 安装：运行 install_windows.bat。安装后运行 cinema-cut --help�
 也可在项目目录执行：
 python -m pip install --no-build-isolation .
 
+启用视觉导演时，配置环境变量 OPENAI_API_KEY、CINEMA_CUT_MODEL；兼容服务可额外设置 CINEMA_CUT_BASE_URL。
+
 ## 命令
 
 - cinema-cut inspect <视频文件>
 - cinema-cut scan <素材目录> --output media-index.json
 - cinema-cut scenes <视频文件> --threshold 0.35
+- cinema-cut plan <素材目录> --brief "创作目标" --duration 60 --output edit-list.json
 - cinema-cut render <EDL.json> <输出.mp4>
 - cinema-cut render <EDL.json> <输出.mp4> --release --rights-register rights.json
 - cinema-cut qa <输出.mp4>
@@ -59,9 +63,9 @@ python -m pip install --no-build-isolation .
 
 ## 当前能力边界
 
-这一阶段是真实可运行的确定性剪辑执行引擎，不是完整自主电影导演。它可以执行上游人工或 AI 生成的 EDL，但尚未实现：
-- 对人物、动作、情绪、剧情因果的多模态语义理解
-- 自主判断最佳镜头与电影叙事结构
+这一阶段已提供可选的视觉模型导演入口，但它是“故事板辅助的第一版剪辑建议”，不是完整自主电影导演。视觉模型接入依赖用户配置可用的模型 API Key 与支持图像输入的模型；当前未在本环境中用真实 API 凭据完成端到端验证。它尚未实现：
+- 对人物身份、动作连续性、复杂剧情因果的可靠多镜头语义理解
+- 多轮导演审片、镜头级评分和自动迭代剪辑
 - 音乐节拍驱动的智能剪辑决策
 - Premiere / DaVinci Resolve 原生工程文件生成
 - 高级调色、字幕识别生成、视觉特效
