@@ -5,6 +5,7 @@ from .media import inspect_media, scan_directory
 from .render import render_timeline
 from .qa import validate_output
 from .scenes import detect_scene_changes
+from .director import generate_edit_plan
 from .errors import CinemaCutError
 
 
@@ -23,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("render", help="Render an EDL JSON timeline"); p.add_argument("timeline"); p.add_argument("output"); p.add_argument("--rights-register"); p.add_argument("--release", action="store_true")
     p = sub.add_parser("qa", help="Probe and fully decode a rendered video"); p.add_argument("video")
     p = sub.add_parser("scenes", help="Detect likely visual cut points"); p.add_argument("video"); p.add_argument("--threshold", type=float, default=0.35)
+    p = sub.add_parser("plan", help="Ask a vision model to propose a first-pass edit decision list"); p.add_argument("directory"); p.add_argument("--brief", required=True); p.add_argument("--duration", type=float); p.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "inspect": _write_json(inspect_media(args.source), None)
@@ -30,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "render": _write_json(render_timeline(args.timeline, args.output, rights_path=args.rights_register, release=args.release), None)
         elif args.command == "qa": _write_json(validate_output(args.video), None)
         elif args.command == "scenes": _write_json(detect_scene_changes(args.video, args.threshold), None)
+        elif args.command == "plan":
+            plan = generate_edit_plan(args.directory, args.brief, target_duration=args.duration)
+            Path(args.output).write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            _write_json(plan, None)
         return 0
     except CinemaCutError as exc:
         print(f"ERROR: {exc}", file=sys.stderr); return 2
