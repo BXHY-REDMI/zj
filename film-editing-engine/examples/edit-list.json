@@ -1,0 +1,13 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": "25",
+  "target_platform": "YouTube",
+  "target_territory": "US",
+  "commercial_use": true,
+  "clips": [
+    {"source": "media/shot01.mp4", "in": 1.2, "out": 5.8},
+    {"source": "media/shot02.mp4", "in": 0.0, "out": 4.5}
+  ],
+  "music": {"track_id": "MUSIC-001", "source": "audio/score.wav", "volume": 0.16}
+}
